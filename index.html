@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Impostype: can your friends type like you?</title>
+<meta name="description" content="An AI learns your typing rhythm from five lines. Your friends try to pass as you.">
+<meta property="og:title" content="Impostype: can your friends type like you?">
+<meta property="og:description" content="An AI learns your typing rhythm from five lines. Your friends try to pass as you.">
+<meta property="og:image" content="https://ayazai.github.io/impostype/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%23c9ecd9'/><rect x='2' y='2' width='8' height='12' fill='%232b3cff'/><rect x='6' y='2' width='8' height='12' fill='%23ff4a3d' style='mix-blend-mode:multiply'/></svg>">
+<style>
+@font-face { font-family: Anybody; src: url(font/anybody.woff2) format('woff2'); font-weight: 100 900; font-stretch: 50% 150%; }
+:root { --paper: #c9ecd9; --ink: #1b1147; --blue: #2b3cff; --red: #d62a1c; --faint: #a3d3ba; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--paper); }
+body { margin: 0; min-height: 100dvh; display: flex; flex-direction: column; color: var(--ink); font: 500 18px/1.42 Anybody, system-ui, sans-serif; font-stretch: 88%; -webkit-tap-highlight-color: transparent; }
+header, main, footer { width: 100%; max-width: 1360px; margin: 0 auto; padding: 0 40px; }
+header { display: flex; gap: 24px; align-items: center; padding-top: 14px; padding-bottom: 14px; }
+header a:first-child { margin-right: auto; font-weight: 850; font-size: 22px; text-decoration: none; }
+a { color: inherit; text-underline-offset: 3px; }
+main { flex: 1; }
+#print { display: block; width: 100%; touch-action: manipulation; }
+#prompt { display: flex; justify-content: space-between; gap: 8px 32px; align-items: baseline; margin: 16px 0 0; padding-bottom: 14px; font-size: 26px; font-weight: 600; }
+#sentence { white-space: pre-wrap; }
+#sentence b { font-weight: inherit; opacity: .42; }
+#sentence u { text-decoration-thickness: 4px; text-underline-offset: 6px; text-decoration-color: var(--red); }
+#sentence.wrong u { background: var(--red); color: var(--paper); }
+#count { font-size: 18px; white-space: nowrap; }
+#talk { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 12px 56px; padding: 14px 0 36px; align-items: start; }
+h1 { margin: 0; font-size: clamp(38px, 5.2vw, 76px); line-height: .98; font-weight: 850; font-stretch: 78%; letter-spacing: -.015em; text-wrap: balance; overflow-wrap: anywhere; }
+#say { margin: 0; max-width: 34em; font-size: 20px; }
+#side { display: grid; gap: 16px; padding-top: 6px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+button, input { font: inherit; font-weight: 700; color: inherit; border-radius: 0; min-height: 46px; padding: 6px 18px; border: 2px solid var(--ink); background: none; }
+button { cursor: pointer; }
+button:hover { background: var(--ink); color: var(--paper); }
+button.main { background: var(--blue); border-color: var(--blue); color: #fff; }
+button.main:hover { background: var(--ink); border-color: var(--ink); }
+button.plain { border: 0; padding: 6px 0; text-decoration: underline; text-underline-offset: 3px; font-weight: 500; }
+button.plain:hover { background: none; color: var(--blue); }
+button:disabled { opacity: .4; pointer-events: none; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+input { background: #e6f7ee; font-weight: 600; min-width: 0; flex: 1 1 200px; max-width: 340px; }
+input::placeholder { color: var(--ink); opacity: .62; }
+label { font-weight: 700; flex-basis: 100%; }
+.small { margin: 0; font-size: 16px; max-width: 40em; }
+#keys { position: sticky; bottom: 0; background: var(--ink); padding: 6px 3px calc(8px + env(safe-area-inset-bottom)); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#keys div { display: flex; justify-content: center; }
+#keys span { flex: 0 1 10%; height: 50px; padding: 3px; }
+#keys span::after { content: attr(data-key); display: grid; place-items: center; height: 100%; background: #35297a; color: #fff; font-weight: 700; font-size: 20px; text-transform: uppercase; }
+#keys span.down::after { background: var(--paper); color: var(--ink); }
+#keys span[data-key=" "] { flex-basis: 60%; }
+#keys span[data-key=" "]::after { content: "space"; text-transform: none; font-size: 15px; }
+footer { font-size: 15px; padding-bottom: 20px; }
+footer p { margin: 0; max-width: 60em; }
+@media (max-width: 820px) {
+  header, main, footer { padding-left: 16px; padding-right: 16px; }
+  header { padding-top: 8px; padding-bottom: 8px; gap: 16px; }
+  #prompt { font-size: 20px; margin-top: 10px; padding-bottom: 8px; }
+  #count { font-size: 16px; }
+  #talk { grid-template-columns: minmax(0, 1fr); padding: 6px 0 20px; }
+  h1 { font-size: 34px; }
+  #talk { gap: 6px; }
+  #side { gap: 10px; padding-top: 0; }
+  #keys span { height: 46px; }
+  #say { font-size: 16px; line-height: 1.35; }
+}
+</style>
+</head>
+<body>
+<header>
+  <a href="./" id="home">Impostype</a>
+  <button id="sound" class="plain" aria-pressed="true">Sound on</button>
+  <a href="https://github.com/AyazAI/impostype">Code</a>
+</header>
+<main>
+  <canvas id="print" role="img" aria-label="Your typing, printed. Each letter is as wide as its key was held, and each gap is as long as you waited."></canvas>
+  <p id="prompt"><span id="sentence"></span><span id="count"></span></p>
+  <div id="talk">
+    <h1 id="title" aria-live="polite"></h1>
+    <div id="side">
+      <p id="say" aria-live="polite"></p>
+      <div class="row" id="buttons"></div>
+      <form id="share" class="row" hidden>
+        <label for="name">Dare a friend to pass as you</label>
+        <input id="name" maxlength="20" placeholder="Your nickname" autocomplete="off">
+        <button class="main" id="copy">Copy challenge link</button>
+        <button type="button" id="post">Post it on X</button>
+        <p class="small">The link contains your nickname, the sentence, and your timing for each key in it: how long you hold it, how long you wait, and how much both vary. Anyone with the link can study that rhythm and copy it. Nothing leaves this page until you share the link.</p>
+      </form>
+      <form id="ghost" class="row" hidden>
+        <label for="text">Watch the AI type as you</label>
+        <input id="text" maxlength="44" placeholder="Anything you never typed" autocomplete="off">
+        <button>Type it</button>
+      </form>
+    </div>
+  </div>
+</main>
+<div id="keys" hidden></div>
+<footer><p>A letter is as wide as you held its key. A gap is as long as you waited. After a try, each word is lined up with theirs. This is a game, not a lock: don't protect anything with it.</p></footer>
+<script src="letters.js"></script>
+<script src="judge.js"></script>
+<script src="model.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
